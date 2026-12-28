@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: thepractice-community
+    runtime: node
+    plan: free
+    autoDeployTrigger: commit
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: HOST
+        value: 0.0.0.0

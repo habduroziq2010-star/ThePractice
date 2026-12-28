@@ -1,0 +1,20 @@
+{
+  "name": "ThePractice",
+  "headline": "",
+  "subtitle": "",
+  "announcement": "",
+  "color": "#5545d8",
+  "font": "system",
+  "size": 15,
+  "radius": 19,
+  "density": "comfortable",
+  "mark": "layers",
+  "landing": "issues",
+  "modules": {
+    "issues": true,
+    "feed": true,
+    "classes": true,
+    "practice": true,
+    "groups": true
+  }
+}

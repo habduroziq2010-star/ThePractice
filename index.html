@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="tg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6fb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch.png">
+  <title>THE PRACTICE — Community</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app"><div class="boot">Opening ThePractice…</div></div>
+  <div id="modal-root"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('app').innerHTML = '<main style="font:18px system-ui;padding:30px"><h1>THE PRACTICE</h1><p>Аввал start.cmd-ро кушо. Баъд суроғаи дар равзана нишоншударо боз кун.</p></main>';
+    }
+  </script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

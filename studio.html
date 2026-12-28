@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Муҳаррири THE PRACTICE</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/studio.css">
+</head>
+<body class="studio-body">
+  <header class="studio-top">
+    <a class="studio-back" href="/">← Ба сайт</a>
+    <strong>Муҳаррири сайт</strong>
+    <a class="studio-back" href="/" target="_blank" rel="noopener">Сайтро кушо ↗</a>
+  </header>
+  <main class="studio-layout">
+    <section class="studio-controls">
+      <div class="eyebrow">THE PRACTICE STUDIO</div>
+      <h1>Муҳаррири соҳиби сайт</h1>
+      <p class="studio-intro">Тарҳ ва эълонро тағйир деҳ. Пешнамоиш фавран нав мешавад.</p>
+      <form id="design-form">
+        <fieldset class="studio-section">
+          <legend>Ном ва матн</legend>
+          <label class="field">Номи сайт<input name="name" maxlength="40" required></label>
+          <label class="field">Сарлавҳаи тахтаи масъалаҳо<input name="headline" maxlength="100"></label>
+          <label class="field">Зермавзӯъ<textarea name="subtitle" maxlength="240"></textarea></label>
+          <label class="field">Эълон барои ҳама<textarea name="announcement" maxlength="180"></textarea></label>
+        </fieldset>
+        <fieldset class="studio-section">
+          <legend>Ранг ва намуди зоҳирӣ</legend>
+          <label class="field">Ранги асосӣ<input name="color" type="color"></label>
+          <div class="swatches" aria-label="Рангҳои омода">
+            <button type="button" data-color="#5545d8" style="--swatch:#5545d8" aria-label="Бунафш"></button>
+            <button type="button" data-color="#087f8c" style="--swatch:#087f8c" aria-label="Сабзи обӣ"></button>
+            <button type="button" data-color="#2563eb" style="--swatch:#2563eb" aria-label="Кабуд"></button>
+            <button type="button" data-color="#b45309" style="--swatch:#b45309" aria-label="Зарди тира"></button>
+            <button type="button" data-color="#be185d" style="--swatch:#be185d" aria-label="Гулобӣ"></button>
+          </div>
+          <div class="studio-grid">
+            <label class="field">Навъи ҳуруф<select name="font"><option value="system">Оддӣ</option><option value="serif">Китобӣ</option><option value="rounded">Нарм</option></select></label>
+            <label class="field">Андозаи матн<select name="size"><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="18">18</option></select></label>
+            <label class="field">Гӯшаҳои корт<select name="radius"><option value="4">Кам</option><option value="12">Миёна</option><option value="19">Гирд</option><option value="28">Бештар гирд</option></select></label>
+            <label class="field">Фосила<select name="density"><option value="comfortable">Кушод</option><option value="compact">Фишурда</option></select></label>
+          </div>
+          <label class="field">Нишони сайт<select name="mark"><option value="layers">Қабатҳо</option><option value="book">Китоб</option><option value="star">Ситора</option><option value="letter">Ҳарфи аввал</option></select></label>
+        </fieldset>
+        <fieldset class="studio-section">
+          <legend>Бахшҳои сайт</legend>
+          <div class="module-list">
+            <label><input type="checkbox" name="issues"> Тахтаи масъалаҳо</label>
+            <label><input type="checkbox" name="feed"> Ҷараёни ҷомеа</label>
+            <label><input type="checkbox" name="classes"> Синфҳо</label>
+            <label><input type="checkbox" name="practice"> Машқҳо</label>
+            <label><input type="checkbox" name="groups"> Гурӯҳҳо</label>
+          </div>
+          <label class="field">Саҳифаи аввал<select name="landing"></select></label>
+        </fieldset>
+      </form>
+    </section>
+    <aside class="studio-preview">
+      <div class="preview-label"><span>Пешнамоиши зинда</span><span class="preview-dot">●</span></div>
+      <div class="preview-window">
+        <div class="preview-chrome"><i></i><i></i><i></i><span>site preview</span></div>
+        <div class="preview-shell">
+          <div class="preview-nav"><div class="preview-brand"><span class="brandmark preview-mark"></span><b id="preview-name"></b></div><div id="preview-links"></div></div>
+          <div class="preview-main">
+            <div class="feed-heading"><div class="eyebrow" id="preview-eyebrow"></div><h2 id="preview-title"></h2><p class="subtitle" id="preview-subtitle"></p></div>
+            <div class="site-announcement" id="preview-announcement" hidden></div>
+            <div class="card empty">Ҳоло масъалае нест.</div>
+          </div>
+        </div>
+      </div>
+      <div class="studio-actions">
+        <button class="btn" id="publish-config" type="button">Танзимотро барои сайт нигоҳ дор</button>
+        <button class="btn secondary" id="save-local" type="button">Лоиҳаро дар браузер нигоҳ дор</button>
+        <button class="btn secondary" id="download-project" type="button">⬇ Версияи худро боргирӣ кун</button>
+        <div class="studio-small-actions">
+          <button type="button" id="export-config">Файли танзимот</button>
+          <label class="file-label">Ворид кардани файл<input type="file" id="import-config" accept=".json,application/json"></label>
+          <button type="button" id="reset-design">Бозгашт ба асл</button>
+        </div>
+      </div>
+      <p class="studio-help">Барои нав кардани сайт файли site-config.json-и ҳамин ҷузвдонро интихоб кун. Агар сайт дар интернет бошад, файли нав бояд дар хостинг ҷойгир шавад. Лоиҳаи браузер танҳо барои ҳамин дастгоҳ аст.</p>
+      <p id="studio-status" role="status" aria-live="polite"></p>
+    </aside>
+  </main>
+  <footer class="site-footer studio-credit"><span><b>Abduroziq Haydarov</b> · Co-founder</span></footer>
+  <script type="module" src="/studio.js"></script>
+</body>
+</html>
