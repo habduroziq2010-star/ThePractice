@@ -1,5 +1,6 @@
 import {design} from './design.js';
 import {requestInstall} from './pwa.js';
+import {readRemembered, rememberForm} from './profile-memory.js';
 const icons = {
   home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-5v-7h-4v7H5a2 2 0 0 1-2-2z"/>',
   book: '<path d="M12 6c-3-2-6-2.5-10-1v14c4-1.5 7-1 10 1 3-2 6-2.5 10-1V5c-4-1.5-7-1-10 1zM12 6v14"/>',
@@ -445,6 +446,8 @@ document.addEventListener('submit', async e => {
     if (form.id === 'contact-form') {
       if(!validPhone(data.phone)) throw Error('Рақами телефонро санҷед.');
       localStorage.setItem('tp-contact-'+personId,JSON.stringify({phone:data.phone,email:data.email}));
+      const saved=readRemembered(localStorage);
+      if(saved) rememberForm(localStorage,{...saved,phone:data.phone,email:data.email});
       tell('Saved.'); return;
     }
     if (form.id === 'issue-form') { await act('issueCreate',data); issueComposer=false; issueDraft={}; issueFilter='all'; issueQuery=''; issueSort='new'; render(); tell(t('Issue published')); return; }
@@ -467,7 +470,12 @@ document.addEventListener('submit', async e => {
     else if (form.id === 'reply-form') await act('reply',{...data,groupId:itemId});
     else if (form.id === 'report-form') await act('report',{...data,groupId:itemId});
     else if (form.id === 'feedback-form') await act('feedback',data);
-    else if (form.id === 'profile-form') await act('profile',{...data,avatar:await imageData(form.elements.avatar.files[0])});
+    else if (form.id === 'profile-form') {
+      await act('profile',{...data,avatar:await imageData(form.elements.avatar.files[0])});
+      const saved=readRemembered(localStorage);
+      const parts=String(data.name||'').trim().split(/\s+/);
+      if(saved && parts.length>1) rememberForm(localStorage,{...saved,firstName:parts.shift(),lastName:parts.join(' ')});
+    }
     else if (form.id === 'settings-form') await act('preferences',data);
     else return;
     closeModal(); render(); tell(form.id === 'settings-form' ? 'Settings saved.' : 'Saved.');
@@ -511,10 +519,23 @@ async function start() {
     const r = await fetch('/api/state'); if (!r.ok) throw Error('Could not open workspace.');
     db = await r.json();
     const stored=localStorage.getItem('tp-community-person');
-    if (!stored || !db.people.some(p => p.id === stored)) { showJoin(); return; }
-    personId=stored; joined=true; route();
+    const existing=db.people.find(p => p.id === stored);
+    if (!existing) {
+      const saved=readRemembered(localStorage);
+      if(saved) {
+        try { await joinCommunity(saved); return; } catch { /* Show the saved form if the workspace is unavailable. */ }
+      }
+      showJoin(); return;
+    }
+    personId=stored;
+    if(!readRemembered(localStorage)) {
+      const parts=String(existing.name||'').trim().split(/\s+/);
+      if(parts.length>1) rememberForm(localStorage,{firstName:parts.shift(),lastName:parts.join(' '),role:existing.role,...readContact()});
+    }
+    joined=true; route();
   } catch (error) {
-    document.getElementById('app').innerHTML = '<div class="boot"><h1>ThePractice</h1><p>Could not open the local workspace. Start the application and refresh this page.</p></div>';
+    document.getElementById('app').innerHTML = '<main class="boot-error"><section class="card"><div class="join-logo">'+logo+'<b>ThePractice</b></div><h1>Саҳифа кушода нашуд</h1><p>Пайвасти интернетро санҷед ва дубора кӯшиш кунед.</p><button type="button" class="btn" id="retry-start">Дубора кӯшиш кардан</button></section></main>';
+    document.getElementById('retry-start').addEventListener('click',()=>location.reload());
   }
 }
 design.ready.then(start);
@@ -545,7 +566,7 @@ function feedPage() {
   const all=db.feed || [], me=person();
   const posts=all.filter(p=>feedFilter==='all' || (feedFilter==='mine' && p.author===personId) || (feedFilter==='saved' && p.savedBy.includes(personId)));
   const tabs=[['all','All posts'],['mine','My posts'],['saved','Saved posts']].map(([id,label])=>'<button type="button" data-action="feed-filter" data-id="'+id+'" class="feed-tab '+(feedFilter===id?'selected':'')+'">'+esc(t(label))+'</button>').join('');
-  return '<div class="feed-heading"><div class="eyebrow">'+esc(design.current().name)+' · '+esc(t('Community'))+'</div><h1>'+esc(t('Learning community'))+'</h1><p class="subtitle">'+esc(t('Your learning hub'))+'</p></div>'+
+  return '<div class="feed-heading issue-heading"><img class="heading-art" src="/hero-art.svg" alt=""><div class="heading-copy"><div class="eyebrow">'+esc(design.current().name)+' · '+esc(t('Community'))+'</div><h1>'+esc(t('Learning community'))+'</h1><p class="subtitle">'+esc(t('Your learning hub'))+'</p></div></div>'+
     '<div class="feed-layout"><div class="feed-stream"><section class="card feed-compose"><div class="feed-person">'+avatar(me)+'<div><b>'+esc(me.name)+'</b><small>'+esc(roleLabel(me.role))+'</small></div></div>'+
     '<form id="feed-form"><textarea name="text" required maxlength="2000" aria-label="'+esc(t('Share an update…'))+'" placeholder="'+esc(t('Share an update…'))+'">'+esc(feedDrafts.get(personId)||'')+'</textarea><div class="compose-foot"><span>✦ ThePractice</span><button class="btn" type="submit">'+ico('plus')+esc(t('Publish post'))+'</button></div></form></section>'+
     '<div class="feed-tabs">'+tabs+'</div>'+(posts.length?posts.map(feedCard).join(''):'<div class="card empty">'+esc(t('No posts yet.'))+'</div>')+
@@ -600,10 +621,10 @@ function issuesPage() {
     '<label class="field">'+esc(t('Describe the issue'))+'<textarea name="body" required maxlength="3000">'+esc(issueDraft.body||'')+'</textarea></label>'+
     '<label class="field">'+esc(t('Category'))+'<select name="category">'+['study','groups','projects','other'].map(v=>'<option value="'+v+'" '+(issueDraft.category===v?'selected':'')+'>'+esc(t(categoryLabel(v)))+'</option>').join('')+'</select></label>'+
     '<button class="btn" type="submit">'+ico('plus')+esc(t('Publish issue'))+'</button></form></section>':'';
-  return '<div class="feed-heading issue-heading"><div class="eyebrow">'+esc(design.current().name)+'</div><h1>'+esc(design.current().headline||t('Community issues'))+'</h1><p class="subtitle">'+esc(design.current().subtitle||t('Discuss and solve problems together.'))+'</p></div>'+
+  return '<div class="feed-heading issue-heading"><img class="heading-art" src="/hero-art.svg" alt=""><div class="heading-copy"><div class="eyebrow">'+esc(design.current().name)+'</div><h1>'+esc(design.current().headline||t('Community issues'))+'</h1><p class="subtitle">'+esc(design.current().subtitle||t('Discuss and solve problems together.'))+'</p></div></div>'+
     '<div class="issue-toolbar"><div class="feed-tabs">'+tabs+'</div>'+button('New issue','issue-compose','plus')+'</div>'+
     '<div class="issue-tools"><input id="issue-search" type="search" value="'+esc(issueQuery)+'" placeholder="'+esc(t('Search issues'))+'" aria-label="'+esc(t('Search issues'))+'"><select id="issue-sort" aria-label="'+esc(t('Status'))+'">'+[['new','Newest first'],['votes','Most supported']].map(([v,l])=>'<option value="'+v+'" '+(issueSort===v?'selected':'')+'>'+esc(t(l))+'</option>').join('')+'</select></div>'+form+
-    '<div class="issue-list">'+(list.length?list.map(issueCard).join(''):'<div class="card empty">'+esc(t('No issues here yet.'))+'</div>')+'</div>';
+    '<div class="issue-list">'+(list.length?list.map(issueCard).join(''):'<div class="card empty issue-empty"><span class="empty-illustration" aria-hidden="true">'+ico('flag')+'</span><h2>'+esc(t('No issues here yet.'))+'</h2><p>'+esc(t('Discuss and solve problems together.'))+'</p></div>')+'</div>';
 }
 function issueCard(i) {
   const id=esc(i.id), expanded=issueExpanded.has(i.id), voted=i.votes.includes(personId);
@@ -628,7 +649,7 @@ document.addEventListener('input',e=>{
 });
 function showJoin() {
   document.documentElement.lang='tg';
-  document.getElementById('app').innerHTML='<main class="join-screen"><section class="card join-card"><div class="join-logo">'+logo+'<b>'+esc(design.current().name)+'</b></div>'+
+  document.getElementById('app').innerHTML='<main class="join-screen"><aside class="join-art-panel"><div class="join-art-brand">'+logo+'<b>'+esc(design.current().name)+'</b></div><img src="/hero-art.svg" alt=""><div class="join-art-caption"><h2>Ҷомеаи омӯзишӣ</h2><p>Дарсҳо, масъалаҳо ва гуфтугӯҳо дар як ҷой.</p></div></aside><section class="card join-card"><div class="join-logo">'+logo+'<b>'+esc(design.current().name)+'</b></div>'+
     '<div class="eyebrow">Ҷомеаи омӯзишӣ</div><h1>Сохтани профил</h1><p>Барои намоиш маълумоти сохта ворид кунед. Ному насаб дар ҷомеа намоён мешавад. Телефон ва почта танҳо дар ҳамин браузер мемонанд.</p>'+
     '<form id="join-demo-form"><label class="field">Ном<input name="firstName" required maxlength="40" autocomplete="given-name"></label>'+
     '<label class="field">Насаб<input name="lastName" required maxlength="40" autocomplete="family-name"></label>'+
@@ -636,6 +657,11 @@ function showJoin() {
     '<label class="field">Gmail ё почтаи электронӣ<input name="email" type="email" required maxlength="254" autocomplete="email"></label>'+
     '<label class="field">Нақши намунавӣ<select name="role"><option value="student">Хонанда</option><option value="teacher">Омӯзгор</option></select></label>'+
     '<button class="btn" type="submit">Сохтани профил '+ico('arrow')+'</button></form><div class="actions"><button type="button" class="btn outline" data-action="install-app">Насби барнома</button></div><small>Ин профили намоишӣ аст.</small><footer class="site-footer"><span><b>Abduroziq Haydarov</b> · Co-founder</span></footer></section></main>';
+  const saved=readRemembered(localStorage);
+  if(saved) {
+    const form=document.getElementById('join-demo-form');
+    for(const key of ['firstName','lastName','phone','email','role']) form.elements[key].value=saved[key];
+  }
 }
 function validPhone(value) { const n=String(value||'').replace(/\D/g,'').length; return n>=7 && n<=15; }
 function readContact() {
@@ -650,5 +676,6 @@ async function joinCommunity(data) {
   if(!response.ok) throw Error(result.error||'Дохил шудан нашуд.');
   db=result.state; personId=result.personId; localStorage.setItem('tp-community-person',personId);
   localStorage.setItem('tp-contact-'+personId,JSON.stringify({phone:data.phone,email:data.email}));
+  rememberForm(localStorage,{firstName:data.firstName,lastName:data.lastName,phone:data.phone,email:data.email,role:data.role});
   joined=true; location.hash='#'+design.current().landing; route();
 }

@@ -176,7 +176,7 @@ const files = {
   '/studio.html':['studio.html','text/html; charset=utf-8'], '/studio.css':['studio.css','text/css; charset=utf-8'],
   '/studio.js':['studio.js','text/javascript; charset=utf-8'], '/design.js':['design.js','text/javascript; charset=utf-8'],
   '/design-schema.js':['design-schema.js','text/javascript; charset=utf-8'], '/site-config.json':['site-config.json','application/json'],
-  '/pwa.js':['pwa.js','text/javascript; charset=utf-8'], '/sw.js':['sw.js','text/javascript; charset=utf-8'],
+  '/pwa.js':['pwa.js','text/javascript; charset=utf-8'], '/profile-memory.js':['profile-memory.js','text/javascript; charset=utf-8'], '/sw.js':['sw.js','text/javascript; charset=utf-8'],
   '/offline.html':['offline.html','text/html; charset=utf-8']
 };
 export function createServer() {
